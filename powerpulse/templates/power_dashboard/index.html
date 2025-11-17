@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - PowerPulse{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header with Welcome Message-->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4">
+                <i class="bi bi-speedometer2 text-primary"></i> Energy Dashboard
+            </h1>
+            <p class="lead text-muted">
+                Welcome back! Monitor your energy consumption in real-time
+            </p>
+        </div>
+    </div>
+
+    <!-- Energy Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Total Consumption</h6>
+                            <h2 class="card-title mb-0">
+                                {% if summary.total_consumption %}
+                                    {{ summary.total_consumption|floatformat:2 }} kWh
+                                {% else %}
+                                    0.00 kWh
+                                {% endif %}
+                            </h2>
+                        </div>
+                        <i class="bi bi-lightning-charge-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Average Usage</h6>
+                            <h2 class="card-title mb-0">
+                                {% if summary.average_consumption %}
+                                    {{ summary.average_consumption|floatformat:2 }} kWh
+                                {% else %}
+                                    0.00 kWh
+                                {% endif %}
+                            </h2>
+                        </div>
+                        <i class="bi bi-graph-up-arrow" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Total Readings</h6>
+                            <h2 class="card-title mb-0">
+                                {% if summary.reading_count %}
+                                    {{ summary.reading_count }}
+                                {% else %}
+                                    0
+                                {% endif %}
+                            </h2>
+                        </div>
+                        <i class="bi bi-clipboard-data" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Active Alerts</h6>
+                            <h2 class="card-title mb-0">
+                                {% if alert_count %}
+                                    {{ alert_count }}
+                                {% else %}
+                                    0
+                                {% endif %}
+                            </h2>
+                        </div>
+                        <i class="bi bi-bell-fill" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-compass"></i> Quick Navigation
+                    </h5>
+                    <p class="card-text text-muted">Access all PowerPulse features</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Action Cards -->
+    <div class="row g-4 mb-4">
+        <!-- Data Management -->
+        <div class="col-md-4">
+            <a href="{% url 'power_data:devices' %}" class="text-decoration-none">
+                <div class="card h-100 hover-lift shadow-sm">
+                    <div class="card-body text-center py-4">
+                        <i class="bi bi-cpu-fill text-info" style="font-size: 3.5rem;"></i>
+                        <h4 class="card-title mt-3 mb-2">IoT Devices</h4>
+                        <p class="card-text text-muted">View and manage your connected energy devices</p>
+                        <span class="btn btn-info btn-sm mt-2">
+                            <i class="bi bi-arrow-right-circle"></i> Manage Devices
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'power_data:readings_list' %}" class="text-decoration-none">
+                <div class="card h-100 hover-lift shadow-sm">
+                    <div class="card-body text-center py-4">
+                        <i class="bi bi-graph-up text-success" style="font-size: 3.5rem;"></i>
+                        <h4 class="card-title mt-3 mb-2">View Readings</h4>
+                        <p class="card-text text-muted">Analyze energy consumption data and trends</p>
+                        <span class="btn btn-success btn-sm mt-2">
+                            <i class="bi bi-arrow-right-circle"></i> View Data
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'power_data:simulate' %}" class="text-decoration-none">
+                <div class="card h-100 hover-lift shadow-sm">
+                    <div class="card-body text-center py-4">
+                        <i class="bi bi-activity text-primary" style="font-size: 3.5rem;"></i>
+                        <h4 class="card-title mt-3 mb-2">Simulate Data</h4>
+                        <p class="card-text text-muted">Test system with simulated IoT readings</p>
+                        <span class="btn btn-primary btn-sm mt-2">
+                            <i class="bi bi-arrow-right-circle"></i> Simulate
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Management Features -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <a href="{% url 'power_alert:manage' %}" class="text-decoration-none">
+                <div class="card h-100 hover-lift shadow-sm">
+                    <div class="card-body text-center py-4">
+                        <i class="bi bi-bell-fill text-warning" style="font-size: 3.5rem;"></i>
+                        <h4 class="card-title mt-3 mb-2">Alert Management</h4>
+                        <p class="card-text text-muted">Set thresholds and receive notifications</p>
+                        <span class="btn btn-warning btn-sm mt-2">
+                            <i class="bi bi-arrow-right-circle"></i> Manage Alerts
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'power_backup:create_backup' %}" class="text-decoration-none">
+                <div class="card h-100 hover-lift shadow-sm border-primary">
+                    <div class="card-body text-center py-4">
+                        <i class="bi bi-cloud-arrow-down-fill text-danger" style="font-size: 3.5rem;"></i>
+                        <h4 class="card-title mt-3 mb-2">Data Backups</h4>
+                        <p class="card-text text-muted">Create, download, and manage backups</p>
+                        <span class="btn btn-danger btn-sm mt-2">
+                            <i class="bi bi-arrow-right-circle"></i> View Backups
+                        </span>
+                        <div class="mt-2">
+                            <span class="badge bg-primary">Secure Storage</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="{% url 'power_user:profile' %}" class="text-decoration-none">
+                <div class="card h-100 hover-lift shadow-sm">
+                    <div class="card-body text-center py-4">
+                        <i class="bi bi-person-circle text-secondary" style="font-size: 3.5rem;"></i>
+                        <h4 class="card-title mt-3 mb-2">My Profile</h4>
+                        <p class="card-text text-muted">Update your account and preferences</p>
+                        <span class="btn btn-secondary btn-sm mt-2">
+                            <i class="bi bi-arrow-right-circle"></i> Edit Profile
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+
+    <!-- Recent Readings Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-table"></i> Recent Readings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if readings %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th><i class="bi bi-hash"></i> Reading ID</th>
+                                        <th><i class="bi bi-cpu"></i> Device</th>
+                                        <th><i class="bi bi-lightning"></i> Energy Type</th>
+                                        <th><i class="bi bi-speedometer"></i> Value</th>
+                                        <th><i class="bi bi-tag"></i> Unit</th>
+                                        <th><i class="bi bi-clock"></i> Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reading in readings %}
+                                        <tr>
+                                            <td><code>{{ reading.reading_id|truncatechars:20 }}</code></td>
+                                            <td>{{ reading.device_id }}</td>
+                                            <td>
+                                                <span class="badge bg-primary">{{ reading.energy_type }}</span>
+                                            </td>
+                                            <td><strong>{{ reading.value|floatformat:2 }}</strong></td>
+                                            <td>{{ reading.unit }}</td>
+                                            <td>{{ reading.timestamp }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> No readings available. Start collecting data from your IoT devices.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

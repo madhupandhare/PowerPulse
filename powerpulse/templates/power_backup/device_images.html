@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block title %}Device Images - PowerPulse{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4">
+                <i class="bi bi-images text-primary"></i> Device Images
+            </h1>
+            <p class="lead text-muted">View your uploaded device and meter photos</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <a href="{% url 'power_backup:create_backup' %}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> Back to Backup
+            </a>
+            
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{% url 'power_backup:create_backup' %}" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Upload New Image
+            </a>
+        </div>
+    </div>
+
+    <!-- Device Filter -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="bi bi-funnel"></i> Filter by Device</h6>
+                    <form method="get">
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="device_id" 
+                                   value="{{ filter_device_id }}" placeholder="Enter device ID (leave empty for all)">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-search"></i> Filter
+                            </button>
+                            {% if filter_device_id %}
+                            <a href="{% url 'power_backup:device_images' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Clear
+                            </a>
+                            {% endif %}
+                        </div>
+                        <small class="text-muted">Leave empty to show all devices</small>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="bi bi-info-circle"></i> Current View</h6>
+                    <p class="mb-0">
+                        <strong>Showing:</strong> {{ device_id }}<br>
+                        <strong>Total Images:</strong> {{ images|length }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Images Gallery -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-collection"></i> Device: {{ device_id }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if images %}
+                        <div class="row">
+                            {% for image in images %}
+                                <div class="col-md-4 col-lg-3 mb-4">
+                                    <div class="card">
+                                        <a href="{{ image.url }}" target="_blank">
+                                            <img src="{{ image.url }}" class="card-img-top" 
+                                                 alt="Device Image" 
+                                                 style="height: 200px; object-fit: cover;"
+                                                 onerror="this.src='https://via.placeholder.com/300x200?text=Image+Not+Available'">
+                                        </a>
+                                        <div class="card-body">
+                                            <div class="mb-2">
+                                                <span class="badge bg-primary">
+                                                    <i class="bi bi-cpu"></i> {{ image.device_id }}
+                                                </span>
+                                            </div>
+                                            <p class="card-text small mb-1">
+                                                <i class="bi bi-hdd"></i> {{ image.size|filesizeformat }}
+                                            </p>
+                                            <p class="card-text small mb-2">
+                                                <i class="bi bi-clock"></i> {{ image.last_modified|slice:":10" }}
+                                            </p>
+                                            <div class="d-grid gap-2">
+                                                <a href="{{ image.url }}" target="_blank" class="btn btn-sm btn-primary">
+                                                    <i class="bi bi-eye"></i> View Full Size
+                                                </a>
+                                                <button type="button" class="btn btn-sm btn-danger" 
+                                                        onclick="deleteImage('{{ image.key }}')"
+                                                        data-image-key="{{ image.key }}">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> No images found for device "{{ device_id }}". 
+                            <a href="{% url 'power_backup:create_backup' %}" class="alert-link">Upload your first device image</a>.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-info-circle text-primary"></i> About Device Images
+                    </h6>
+                    <ul class="mb-0 small">
+                        <li>All images are securely stored in AWS S3 cloud storage</li>
+                        <li>Images are organized by device ID for easy access</li>
+                        <li>Click on any image to view full-size version in a new tab</li>
+                        <li>URLs are time-limited for security (expire after 1 hour)</li>
+                        <li>Supported formats: JPG, PNG, GIF, WEBP (Max: 5MB per image)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteImage(s3Key) {
+    if (!confirm('Are you sure you want to delete this image? This action cannot be undone.')) {
+        return;
+    }
+    
+    // Disable all delete buttons during operation
+    const deleteButtons = document.querySelectorAll('button[data-image-key]');
+    deleteButtons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.imageKey === s3Key) {
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Deleting...';
+        }
+    });
+    
+    // Get CSRF token
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+                     document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+    
+    // Send delete request
+    fetch('{% url "power_backup:delete_device_image" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': csrftoken
+        },
+        body: new URLSearchParams({
+            's3_key': s3Key
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show success message
+            alert('Image deleted successfully!');
+            // Reload page to update gallery
+            window.location.reload();
+        } else {
+            alert('Error: ' + (data.message || 'Failed to delete image'));
+            // Re-enable buttons
+            deleteButtons.forEach(btn => {
+                btn.disabled = false;
+                if (btn.dataset.imageKey === s3Key) {
+                    btn.innerHTML = '<i class="bi bi-trash"></i> Delete';
+                }
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error deleting image: ' + error.message);
+        // Re-enable buttons
+        deleteButtons.forEach(btn => {
+            btn.disabled = false;
+            if (btn.dataset.imageKey === s3Key) {
+                btn.innerHTML = '<i class="bi bi-trash"></i> Delete';
+            }
+        });
+    });
+}
+</script>
+{% endblock %}

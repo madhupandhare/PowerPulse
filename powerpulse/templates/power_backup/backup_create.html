@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+
+{% block title %}Backup Management - PowerPulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4">
+                <i class="bi bi-safe text-success"></i> Backup & Records Management
+            </h1>
+            <p class="lead text-muted">Upload device images and track your electricity payments</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <a href="{% url 'power_dashboard:index' %}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+            <a href="{% url 'power_backup:payment_list' %}" class="btn btn-outline-info">
+                <i class="bi bi-receipt"></i> View All Payments
+            </a>
+            <a href="{% url 'power_backup:device_images' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-images"></i> View Device Images
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Device Image Upload Section -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-camera"></i> Upload Device Image
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Upload photos of your electricity meter or energy devices for future reference and backup.
+                    </p>
+                    
+                    <form id="deviceImageForm" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="deviceId" class="form-label">
+                                <i class="bi bi-cpu"></i> Device ID <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="deviceId" name="device_id" 
+                                   placeholder="e.g., meter_001, device_01" required>
+                            <div class="form-text">Enter a unique identifier for this device</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="deviceImage" class="form-label">
+                                <i class="bi bi-file-image"></i> Device Photo <span class="text-danger">*</span>
+                            </label>
+                            <input type="file" class="form-control" id="deviceImage" name="device_image" 
+                                   accept="image/jpeg,image/jpg,image/png,image/gif,image/webp" required>
+                            <div class="form-text">
+                                Supported formats: JPG, PNG, GIF, WEBP (Max: 5MB)
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="imageDescription" class="form-label">
+                                <i class="bi bi-text-left"></i> Description (Optional)
+                            </label>
+                            <textarea class="form-control" id="imageDescription" name="description" rows="2" 
+                                      placeholder="e.g., Main electricity meter, Front view"></textarea>
+                        </div>
+
+                        <!-- Image Preview -->
+                        <div class="mb-3" id="imagePreview" style="display: none;">
+                            <label class="form-label">Preview:</label>
+                            <div class="border rounded p-2">
+                                <img id="previewImg" src="" alt="Preview" class="img-fluid" style="max-height: 200px;">
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-cloud-upload"></i> Upload Image
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Tracking Section -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-cash-coin"></i> Record Payment
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Track your electricity bill payments to maintain a clear record of your expenses.
+                    </p>
+                    
+                    <form id="paymentForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="paymentAmount" class="form-label">
+                                <i class="bi bi-currency-dollar"></i> Payment Amount <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" class="form-control" id="paymentAmount" name="amount" 
+                                       step="0.01" min="0.01" placeholder="0.00" required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="paymentMonth" class="form-label">
+                                    <i class="bi bi-calendar-month"></i> Month <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="paymentMonth" name="month" required>
+                                    <option value="">-- Select Month --</option>
+                                    <option value="1">January</option>
+                                    <option value="2">February</option>
+                                    <option value="3">March</option>
+                                    <option value="4">April</option>
+                                    <option value="5">May</option>
+                                    <option value="6">June</option>
+                                    <option value="7">July</option>
+                                    <option value="8">August</option>
+                                    <option value="9">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="paymentYear" class="form-label">
+                                    <i class="bi bi-calendar"></i> Year <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="paymentYear" name="year" required>
+                                    <option value="">-- Select Year --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="paymentDate" class="form-label">
+                                <i class="bi bi-calendar-date"></i> Payment Date (Optional)
+                            </label>
+                            <input type="date" class="form-control" id="paymentDate" name="payment_date">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="paymentDescription" class="form-label">
+                                <i class="bi bi-text-left"></i> Description (Optional)
+                            </label>
+                            <textarea class="form-control" id="paymentDescription" name="description" rows="2" 
+                                      placeholder="e.g., Monthly electricity bill, Late payment"></textarea>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> Record Payment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Cards -->
+    <div class="row mt-4">
+        <div class="col-md-6 mb-3">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-info-circle text-primary"></i> Device Image Benefits
+                    </h6>
+                    <ul class="mb-0 small">
+                        <li>Visual reference for meter readings verification</li>
+                        <li>Documentation for maintenance and service calls</li>
+                        <li>Track device condition over time</li>
+                        <li>Secure cloud storage in AWS S3</li>
+                        <li>Accessible from anywhere, anytime</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-info-circle text-success"></i> Payment Tracking Benefits
+                    </h6>
+                    <ul class="mb-0 small">
+                        <li>Maintain complete payment history</li>
+                        <li>Track monthly expenses over time</li>
+                        <li>Identify spending patterns and trends</li>
+                        <li>Quick reference for tax and accounting</li>
+                        <li>Never lose payment receipts or records</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Populate year dropdown (current year and 5 years back)
+    const yearSelect = document.getElementById('paymentYear');
+    const currentYear = new Date().getFullYear();
+    for (let i = 0; i <= 5; i++) {
+        const year = currentYear - i;
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        if (i === 0) option.selected = true; // Select current year by default
+        yearSelect.appendChild(option);
+    }
+
+    // Set current month by default
+    const currentMonth = new Date().getMonth() + 1;
+    document.getElementById('paymentMonth').value = currentMonth;
+
+    // Image preview functionality
+    document.getElementById('deviceImage').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            // Validate file size
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File too large! Maximum size is 5MB.');
+                this.value = '';
+                document.getElementById('imagePreview').style.display = 'none';
+                return;
+            }
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('imagePreview').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            document.getElementById('imagePreview').style.display = 'none';
+        }
+    });
+
+    // Device Image Form Submission
+    document.getElementById('deviceImageForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Uploading...';
+        
+        const formData = new FormData(this);
+        
+        fetch("{% url 'power_backup:upload_device_image' %}", {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Show success message
+                showAlert('success', 'Success! Device image uploaded successfully. Image ID: ' + data.image_id);
+                
+                // Reset form
+                this.reset();
+                document.getElementById('imagePreview').style.display = 'none';
+            } else {
+                showAlert('danger', 'Error: ' + (data.message || 'Failed to upload image'));
+            }
+        })
+        .catch(error => {
+            showAlert('danger', 'Error: ' + error.message);
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        });
+    });
+
+    // Payment Form Submission
+    document.getElementById('paymentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Recording...';
+        
+        const formData = new FormData(this);
+        
+        fetch("{% url 'power_backup:add_payment' %}", {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Show success message
+                showAlert('success', 'Success! Payment recorded successfully. Payment ID: ' + data.payment_id);
+                
+                // Reset form
+                this.reset();
+                // Reset to current month/year
+                document.getElementById('paymentMonth').value = currentMonth;
+                document.getElementById('paymentYear').value = currentYear;
+            } else {
+                showAlert('danger', 'Error: ' + (data.message || 'Failed to record payment'));
+            }
+        })
+        .catch(error => {
+            showAlert('danger', 'Error: ' + error.message);
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        });
+    });
+
+    // Helper function to show alerts
+    function showAlert(type, message) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+        alertDiv.style.zIndex = '9999';
+        alertDiv.style.minWidth = '300px';
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(alertDiv);
+        
+        // Auto-dismiss after 5 seconds
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 5000);
+    }
+</script>
+{% endblock %}

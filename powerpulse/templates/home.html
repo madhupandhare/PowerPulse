@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - PowerPulse{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-dark text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-3 fw-bold mb-4">
+                    <i class="bi bi-lightning-charge-fill text-warning"></i> PowerPulse
+                </h1>
+                <p class="lead mb-4">
+                    Real-time Energy Monitoring and Analytics Platform
+                </p>
+                <p class="fs-5 text-white-50 mb-4">
+                    Monitor electricity, gas, and steam consumption in real-time. Get instant alerts, analyze trends, and optimize your energy usage with AWS-powered infrastructure.
+                </p>
+                {% if not request.session.username %}
+                    <div class="d-grid gap-2 d-md-flex">
+                        <a href="{% url 'power_user:signup' %}" class="btn btn-warning btn-lg px-4 me-md-2">
+                            <i class="bi bi-person-plus"></i> Get Started
+                        </a>
+                        <a href="{% url 'power_user:signin' %}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-box-arrow-in-right"></i> Sign In
+                        </a>
+                    </div>
+                {% else %}
+                    <a href="{% url 'power_dashboard:index' %}" class="btn btn-warning btn-lg px-4">
+                        <i class="bi bi-speedometer2"></i> Go to Dashboard
+                    </a>
+                {% endif %}
+            </div>
+            <div class="col-lg-6">
+                <img src="https://via.placeholder.com/600x400/343a40/ffc107?text=Energy+Dashboard" 
+                     alt="Dashboard Preview" 
+                     class="img-fluid rounded shadow">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold">Key Features</h2>
+        <p class="lead text-muted">Everything you need to manage your energy consumption</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-primary bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center fs-2 mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-activity"></i>
+                    </div>
+                    <h3 class="h4 mb-3">Real-Time Monitoring</h3>
+                    <p class="text-muted">Track energy consumption in real-time from multiple IoT devices with instant data synchronization.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-success bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center fs-2 mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-bell"></i>
+                    </div>
+                    <h3 class="h4 mb-3">Smart Alerts</h3>
+                    <p class="text-muted">Receive instant notifications via SNS when energy usage exceeds defined thresholds.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-warning bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center fs-2 mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-graph-up"></i>
+                    </div>
+                    <h3 class="h4 mb-3">Analytics</h3>
+                    <p class="text-muted">Visualize trends, identify patterns, and make data-driven decisions about energy usage.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-info bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center fs-2 mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-archive"></i>
+                    </div>
+                    <h3 class="h4 mb-3">Automated Backups</h3>
+                    <p class="text-muted">Secure S3-based backups with easy restore functionality to protect your data.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-danger bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center fs-2 mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h3 class="h4 mb-3">Secure Authentication</h3>
+                    <p class="text-muted">AWS Cognito-powered authentication with MFA support for enhanced security.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-secondary bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center fs-2 mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-cloud"></i>
+                    </div>
+                    <h3 class="h4 mb-3">AWS Powered</h3>
+                    <p class="text-muted">Built on AWS infrastructure for scalability, reliability, and performance.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Technology Stack -->
+<div class="bg-light py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Technology Stack</h2>
+            <p class="lead text-muted">Powered by industry-leading technologies</p>
+        </div>
+
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <i class="bi bi-amazon display-4 text-warning"></i>
+                <h5 class="mt-3">AWS Services</h5>
+                <p class="text-muted small">DynamoDB, S3, Lambda, SNS, SQS, IoT Core</p>
+            </div>
+            <div class="col-md-3 mb-4">
+                <i class="bi bi-code-square display-4 text-success"></i>
+                <h5 class="mt-3">Django</h5>
+                <p class="text-muted small">Python web framework</p>
+            </div>
+            <div class="col-md-3 mb-4">
+                <i class="bi bi-bootstrap display-4 text-primary"></i>
+                <h5 class="mt-3">Bootstrap 5</h5>
+                <p class="text-muted small">Responsive UI framework</p>
+            </div>
+            <div class="col-md-3 mb-4">
+                <i class="bi bi-database display-4 text-info"></i>
+                <h5 class="mt-3">NoSQL Database</h5>
+                <p class="text-muted small">DynamoDB for scalability</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <h2 class="display-5 fw-bold mb-4">Ready to optimize your energy usage?</h2>
+            <p class="lead text-muted mb-4">
+                Join PowerPulse today and start monitoring your energy consumption in real-time.
+            </p>
+            {% if not request.session.username %}
+                <a href="{% url 'power_user:signup' %}" class="btn btn-primary btn-lg px-5">
+                    <i class="bi bi-rocket-takeoff"></i> Start Free Trial
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

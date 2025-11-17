@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment History - PowerPulse{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4">
+                <i class="bi bi-receipt text-success"></i> Payment History
+            </h1>
+            <p class="lead text-muted">Track and manage your electricity bill payments</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <a href="{% url 'power_backup:create_backup' %}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> Back to Backup
+            </a>
+            <a href="{% url 'power_backup:create_backup' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-archive"></i> Backups
+            </a>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{% url 'power_backup:create_backup' %}" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Add Payment
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-cash-stack"></i> Total Paid</h5>
+                    <h2 class="mb-0">₹{{ summary.total_amount|floatformat:2 }}</h2>
+                    <small>All time</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-file-earmark-text"></i> Total Payments</h5>
+                    <h2 class="mb-0">{{ summary.payment_count }}</h2>
+                    <small>Payment records</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-graph-up"></i> Average Payment</h5>
+                    <h2 class="mb-0">
+                        {% if summary.payment_count > 0 %}
+                            ₹{{ summary.total_amount|floatformat:2|default:"0.00" }}
+                        {% else %}
+                            ₹0.00
+                        {% endif %}
+                    </h2>
+                    <small>Per billing cycle</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payments Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-table"></i> Payment Records
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if payments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped">
+                                <thead>
+                                    <tr>
+                                        <th><i class="bi bi-hash"></i> Payment ID</th>
+                                        <th><i class="bi bi-currency-rupee"></i> Amount</th>
+                                        <th><i class="bi bi-calendar-month"></i> Month</th>
+                                        <th><i class="bi bi-calendar"></i> Year</th>
+                                        <th><i class="bi bi-calendar-date"></i> Payment Date</th>
+                                        <th><i class="bi bi-text-left"></i> Description</th>
+                                        <th><i class="bi bi-clock"></i> Recorded At</th>
+                                        <th><i class="bi bi-gear"></i> Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for payment in payments %}
+                                        <tr>
+                                            <td><code>{{ payment.backup_id|truncatechars:20 }}</code></td>
+                                            <td><strong>₹{{ payment.amount|floatformat:2 }}</strong></td>
+                                            <td>
+                                                {% if payment.month == 1 %}January
+                                                {% elif payment.month == 2 %}February
+                                                {% elif payment.month == 3 %}March
+                                                {% elif payment.month == 4 %}April
+                                                {% elif payment.month == 5 %}May
+                                                {% elif payment.month == 6 %}June
+                                                {% elif payment.month == 7 %}July
+                                                {% elif payment.month == 8 %}August
+                                                {% elif payment.month == 9 %}September
+                                                {% elif payment.month == 10 %}October
+                                                {% elif payment.month == 11 %}November
+                                                {% elif payment.month == 12 %}December
+                                                {% else %}{{ payment.month }}{% endif %}
+                                            </td>
+                                            <td>{{ payment.year }}</td>
+                                            <td>{{ payment.payment_date|default:"N/A" }}</td>
+                                            <td>{{ payment.description|default:"—"|truncatechars:30 }}</td>
+                                            <td>{{ payment.created_at|default:"N/A" }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-danger delete-payment-btn" 
+                                                        data-payment-id="{{ payment.backup_id }}"
+                                                        data-amount="{{ payment.amount }}"
+                                                        data-month="{{ payment.month }}"
+                                                        data-year="{{ payment.year }}">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> No payment records found. 
+                            <a href="{% url 'power_backup:create_backup' %}" class="alert-link">Add your first payment</a> to start tracking.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Breakdown -->
+    {% if summary.monthly_breakdown %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-bar-chart"></i> Monthly Breakdown
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Payment Count</th>
+                                    <th>Total Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for month, data in summary.monthly_breakdown.items %}
+                                    <tr>
+                                        <td><strong>{{ month }}</strong></td>
+                                        <td>{{ data.count }}</td>
+                                        <td>₹{{ data.total|floatformat:2 }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Handle delete button clicks
+    document.querySelectorAll('.delete-payment-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const paymentId = this.dataset.paymentId;
+            const amount = this.dataset.amount;
+            const month = this.dataset.month;
+            const year = this.dataset.year;
+            
+            if (confirm(`Are you sure you want to DELETE this payment?\n\nAmount: ₹${amount}\nMonth: ${month}/${year}\n\nThis action cannot be undone!`)) {
+                const formData = new FormData();
+                formData.append('payment_id', paymentId);
+                formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+                
+                fetch("{% url 'power_backup:delete_payment' %}", {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Payment deleted successfully!');
+                        location.reload();
+                    } else {
+                        alert('Error deleting payment: ' + (data.message || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    alert('Error: ' + error);
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

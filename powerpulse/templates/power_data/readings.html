@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Energy Readings - PowerPulse{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4">
+                <i class="bi bi-clipboard-data text-primary"></i> Energy Readings
+            </h1>
+            <p class="lead text-muted">View and analyze energy consumption data</p>
+        </div>
+    </div>
+
+    <!-- Warning/Error messages -->
+    {% if error %}
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-circle"></i> <strong>Error:</strong> {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% if warning %}
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> {{ warning }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Device Selector -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-cpu"></i> Select Device</h5>
+                    <form method="get" action="{% url 'power_data:readings_list' %}">
+                        <div class="input-group">
+                            <select name="device_id" class="form-select" onchange="this.form.submit()">
+                                {% for dev_id in available_devices %}
+                                    <option value="{{ dev_id }}" {% if dev_id == device_id %}selected{% endif %}>
+                                        {{ dev_id }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-info-circle"></i> Viewing</h5>
+                    <p class="mb-0">
+                        <strong>Device:</strong> <code>{{ device_id }}</code><br>
+                        <strong>Period:</strong> Last 7 days
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 text-end align-self-center">
+            <a href="{% url 'power_data:simulate' %}" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Add Reading
+            </a>
+            <a href="{% url 'power_dashboard:index' %}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Readings Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-table"></i> Recent Readings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Debug info -->
+                    {% if error %}
+                        <div class="alert alert-info">
+                            <strong>Debug Info:</strong><br>
+                            - Query device: {{ device_id }}<br>
+                            - Error: {{ error }}
+                        </div>
+                    {% endif %}
+                    
+                    {% if readings %}
+                        <p class="text-muted mb-3">
+                            <i class="bi bi-info-circle"></i> Showing {{ readings|length }} reading(s)
+                        </p>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th><i class="bi bi-hash"></i> Reading ID</th>
+                                        <th><i class="bi bi-cpu"></i> Device</th>
+                                        <th><i class="bi bi-lightning"></i> Energy Type</th>
+                                        <th><i class="bi bi-speedometer"></i> Value</th>
+                                        <th><i class="bi bi-tag"></i> Unit</th>
+                                        <th><i class="bi bi-clock"></i> Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reading in readings %}
+                                        <tr>
+                                            <td><code>{{ reading.reading_id|truncatechars:20 }}</code></td>
+                                            <td>{{ reading.device_id }}</td>
+                                            <td>
+                                                <span class="badge bg-primary">{{ reading.energy_type }}</span>
+                                            </td>
+                                            <td><strong>{{ reading.value|floatformat:2 }}</strong></td>
+                                            <td>{{ reading.unit }}</td>
+                                            <td>{{ reading.formatted_time|default:reading.timestamp }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> No readings found for this device. 
+                            <a href="{% url 'power_data:simulate' %}" class="alert-link">Add some readings</a> to get started.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

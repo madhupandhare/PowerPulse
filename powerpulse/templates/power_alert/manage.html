@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Alerts - PowerPulse{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h2 class="mb-4"><i class="bi bi-bell text-warning"></i> Alert Management</h2>
+
+    <div class="row g-4">
+        <!-- Create Alert Form -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-plus-circle"></i> Create Alert Threshold
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="device_id" class="form-label">Device ID</label>
+                            <select class="form-select" id="device_id" name="device_id" required>
+                                <option value="device-001">device-001</option>
+                                <option value="device-002">device-002</option>
+                                <option value="device-003">device-003</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="energy_type" class="form-label">Energy Type</label>
+                            <select class="form-select" id="energy_type" name="energy_type" required>
+                                <option value="electricity">Electricity</option>
+                                <option value="gas">Gas</option>
+                                <option value="steam">Steam</option>
+                                <option value="ac">AC</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="threshold" class="form-label">Threshold (kWh)</label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   id="threshold" 
+                                   name="threshold" 
+                                   min="0" 
+                                   step="1" 
+                                   required
+                                   placeholder="150">
+                            <small class="text-muted">Alert when consumption exceeds this value</small>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-bell"></i> Create Alert
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Alerts List -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-check"></i> Active Alerts
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if alerts %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Message</th>
+                                        <th>Severity</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for alert in alerts %}
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-info">{{ alert.type }}</span>
+                                            </td>
+                                            <td>{{ alert.message }}</td>
+                                            <td>
+                                                {% if alert.severity == 'high' %}
+                                                    <span class="badge bg-danger">High</span>
+                                                {% elif alert.severity == 'medium' %}
+                                                    <span class="badge bg-warning">Medium</span>
+                                                {% else %}
+                                                    <span class="badge bg-info">Low</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if alert.status == 'unread' %}
+                                                    <span class="badge bg-warning">Unread</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">Read</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><small>{{ alert.created_at }}</small></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> No alerts yet. Create your first alert threshold above.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Alert Statistics -->
+            <div class="row mt-4 g-3">
+                <div class="col-md-4">
+                    <div class="card text-center shadow-sm">
+                        <div class="card-body">
+                            <i class="bi bi-bell-fill text-warning" style="font-size: 2rem;"></i>
+                            <h3 class="mt-2">{{ alerts|length }}</h3>
+                            <p class="text-muted mb-0">Total Alerts</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center shadow-sm">
+                        <div class="card-body">
+                            <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 2rem;"></i>
+                            <h3 class="mt-2">0</h3>
+                            <p class="text-muted mb-0">Critical</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center shadow-sm">
+                        <div class="card-body">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem;"></i>
+                            <h3 class="mt-2">0</h3>
+                            <p class="text-muted mb-0">Resolved</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
