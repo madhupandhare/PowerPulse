@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
-
 {% block title %}IoT Devices - PowerPulse{% endblock %}
 
 {% block content %}
 <div class="container-fluid py-4">
+
+    <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2><i class="bi bi-cpu text-primary"></i> IoT Devices</h2>
         <a href="{% url 'power_data:simulate' %}" class="btn btn-success">
@@ -11,11 +12,33 @@
         </a>
     </div>
 
+    <!-- Django Messages -->
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} mt-2">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <!-- Download Report Section -->
+    {% if request.session.last_report_url %}
+    <div class="alert alert-success d-flex justify-content-between align-items-center">
+        <div>
+            <i class="bi bi-check-circle-fill"></i> Report is ready for download.
+        </div>
+        <a href="{{ request.session.last_report_url }}" target="_blank" class="btn btn-success btn-sm">
+            <i class="bi bi-file-earmark-arrow-down"></i> Download Report
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Device Cards -->
     <div class="row g-4">
         {% for device in devices %}
         <div class="col-md-4">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
+
+                    <!-- Device Header -->
                     <div class="d-flex justify-content-between align-items-start mb-3">
                         <div>
                             <h5 class="card-title">
@@ -30,35 +53,56 @@
                         {% endif %}
                     </div>
 
+                    <!-- Metadata -->
                     <div class="mb-3">
                         <strong>Type:</strong>
                         <span class="badge bg-primary">{{ device.type|title }}</span>
                     </div>
 
+                    <!-- Buttons -->
                     <div class="d-grid gap-2">
+
+                        <!-- View Readings -->
                         <a href="{% url 'power_data:readings_list' %}?device_id={{ device.device_id }}" class="btn btn-outline-primary btn-sm">
                             <i class="bi bi-graph-up"></i> View Readings
                         </a>
-                        <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#settingsModal{{ forloop.counter }}" data-device-id="{{ device.device_id }}" data-device-name="{{ device.name }}">
+
+                        <!-- Open Settings Modal -->
+                        <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#settingsModal{{ forloop.counter }}">
                             <i class="bi bi-gear"></i> Settings
                         </button>
+
+                        <!-- Generate Report (POST to Django) -->
                         <form method="post" action="{% url 'power_data:generate_report' %}">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-primary btn-sm">
                                 <i class="bi bi-file-earmark-arrow-down"></i> Generate Report
                             </button>
                         </form>
+                        
+                        {% if request.session.last_report_url %}
+                        <p>Session user_id: {{ request.session.user_id }}</p>
+
+                        <div class="alert alert-success mt-2">
+                            <a href="{{ request.session.last_report_url }}" target="_blank" class="btn btn-sm btn-success">
+                                Download Last Report
+                            </a>
+                        </div>
+                        {% endif %}
+
 
                     </div>
+
                 </div>
                 <div class="card-footer bg-light text-muted">
                     <small><i class="bi bi-clock"></i> Last updated: Just now</small>
                 </div>
             </div>
         </div>
+
         {% empty %}
         <div class="col-12">
-            <div class="alert alert-info">
+            <div class="alert alert-info text-center">
                 <i class="bi bi-info-circle"></i> No devices registered yet.
             </div>
         </div>
@@ -70,12 +114,14 @@
     <div class="modal fade" id="settingsModal{{ forloop.counter }}" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
+
                 <div class="modal-header">
                     <h5 class="modal-title">
                         <i class="bi bi-gear"></i> Device Settings: {{ device.name }}
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
+
                 <div class="modal-body">
                     <form id="settingsForm{{ forloop.counter }}">
                         {% csrf_token %}
@@ -85,10 +131,12 @@
                             <label class="form-label"><strong>Device ID:</strong></label>
                             <input type="text" class="form-control" value="{{ device.device_id }}" readonly>
                         </div>
+
                         <div class="mb-3">
                             <label class="form-label"><strong>Device Name:</strong></label>
                             <input type="text" class="form-control" name="device_name" value="{{ device.name }}">
                         </div>
+
                         <div class="mb-3">
                             <label class="form-label"><strong>Energy Type:</strong></label>
                             <select class="form-select" name="device_type">
@@ -97,6 +145,7 @@
                                 <option value="steam" {% if device.type == 'steam' %}selected{% endif %}>Steam</option>
                             </select>
                         </div>
+
                         <div class="mb-3">
                             <label class="form-label"><strong>Status:</strong></label>
                             <select class="form-select" name="device_status">
@@ -104,23 +153,26 @@
                                 <option value="inactive" {% if device.status == 'inactive' %}selected{% endif %}>Inactive</option>
                             </select>
                         </div>
+
                         <div class="alert alert-info">
-                            <small><i class="bi bi-info-circle"></i> Settings are saved to your session and will persist during your login.</small>
+                            <small><i class="bi bi-info-circle"></i> Settings will persist for your session.</small>
                         </div>
                     </form>
                 </div>
+
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                     <button type="button" class="btn btn-primary" onclick="saveDeviceSettings({{ forloop.counter }})">
                         <i class="bi bi-save"></i> Save Settings
                     </button>
                 </div>
+
             </div>
         </div>
     </div>
     {% endfor %}
-</div>
 
+</div>
 {% endblock %}
 
 {% block extra_js %}
@@ -129,12 +181,6 @@
         const form = document.getElementById('settingsForm' + formId);
         const formData = new FormData(form);
 
-        // Show loading state on button
-        const saveBtn = event.target;
-        const originalText = saveBtn.innerHTML;
-        saveBtn.disabled = true;
-        saveBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Saving...';
-
         fetch("{% url 'power_data:update_device' %}", {
                 method: 'POST',
                 body: formData
@@ -142,87 +188,74 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    // Close modal
-                    const modal = document.getElementById('settingsModal' + formId);
-                    const modalInstance = bootstrap.Modal.getInstance(modal);
-                    if (modalInstance) modalInstance.hide();
-
-                    // Show success message and reload page
-                    alert(data.message || 'Device settings updated successfully!');
+                    alert(data.message || "Device updated successfully!");
                     location.reload();
                 }
                 else {
-                    alert('Error: ' + (data.message || 'Failed to update device settings'));
-                    saveBtn.disabled = false;
-                    saveBtn.innerHTML = originalText;
+                    alert("Error: " + data.message);
                 }
             })
-            .catch(error => {
-                alert('Error: ' + error.message);
-                saveBtn.disabled = false;
-                saveBtn.innerHTML = originalText;
-            });
+            .catch(err => alert("Error: " + err.message));
     }
-</script>
-<script>
-    const REPORT_API_URL = "https://xyz123.execute-api.us-east-1.amazonaws.com/prod/generate-report";
+    const REPORT_API_URL = "{{ REPORT_API_BASE }}generate-report";
 
-    function generateReport(deviceId) {
-
+    async function generateReport(deviceId, btn) {
         if (!deviceId) {
             alert("Device ID missing");
             return;
         }
 
-        const payload = {
-            user_id: deviceId,
-            report_type: "csv"
-        };
-
-        // show loading
-        const btn = event.target;
         const original = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '<i class="bi bi-hourglass"></i> Generating...';
+        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Generating…';
 
-        fetch(REPORT_API_URL, {
+        try {
+            const response = await fetch(REPORT_API_URL, {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(payload)
-            })
-            .then(async response => {
-                const text = await response.text();
-                try {
-                    return JSON.parse(text);
-                }
-                catch {
-                    throw new Error(text);
-                }
-            })
-            .then(data => {
-                // Lambda proxy may wrap the payload inside body
-                let result = data;
-                if (data.body) result = JSON.parse(data.body);
-
-                if (result.report_url) {
-                    // show link
-                    window.open(result.report_url, "_blank");
-                }
-                else {
-                    alert("Failed to generate report");
-                }
-
-                btn.disabled = false;
-                btn.innerHTML = original;
-            })
-            .catch(err => {
-                alert("Error: " + err.message);
-                btn.disabled = false;
-                btn.innerHTML = original;
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    user_id: deviceId,
+                    report_type: "csv"
+                })
             });
+
+            const raw = await response.text();
+            let data = {};
+            try {
+                data = JSON.parse(raw);
+            }
+            catch (e) {
+                throw new Error(raw);
+            }
+
+            // Handle Lambda proxy body wrapping
+            let payload = data.body ? JSON.parse(data.body) : data;
+
+            if (payload.report_url) {
+
+                // 🔽 Automatically open download link
+                window.open(payload.report_url, "_blank");
+
+                // 🔽 Show temporary "Download Report" button
+                const downloadBtn = document.createElement("a");
+                downloadBtn.href = payload.report_url;
+                downloadBtn.target = "_blank";
+                downloadBtn.className = "btn btn-success btn-sm mt-2";
+                downloadBtn.innerHTML = '<i class="bi bi-download"></i> Download Report';
+
+                btn.insertAdjacentElement("afterend", downloadBtn);
+            }
+            else {
+                alert("Report URL not returned from backend");
+            }
+        }
+        catch (err) {
+            alert("Error: " + err.message);
+        }
+        finally {
+            btn.disabled = false;
+            btn.innerHTML = original;
+        }
     }
 </script>
-
 {% endblock %}

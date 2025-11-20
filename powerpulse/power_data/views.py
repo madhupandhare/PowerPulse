@@ -7,7 +7,6 @@ import requests
 from django.conf import settings
 import boto3
 import json
-from powerpulse_data_report.utils.sns_utils import trigger_report_sns
 
 from .services import ReadingService
 from .iot_service import IoTCoreService
@@ -17,9 +16,8 @@ from powerpulse_core.utils import (
     sanitize_dynamodb_item
 )
 
-SNS_TOPIC_ARN = 'arn:aws:sns:us-east-1:344910968121:PowerPulseAlerts'
-sns_client = boto3.client('sns', region_name='us-east-1')
-
+#API_BASE = settings.REPORT_API_BASE 
+lambda_client = boto3.client("lambda", region_name="us-east-1")
 
 class IngestReadingView(View):
     """API endpoint to ingest new readings"""
@@ -187,16 +185,29 @@ class UpdateDeviceSettingsView(View):
 
 
 # --------------------------------------------------------------------
-#  NEW VIEW → Generate report using Lambda through API Gateway
+#  UPDATED VIEW → Generate report by invoking Lambda directly
 # --------------------------------------------------------------------
 
 class GenerateReportView(View):
     def post(self, request):
-        user_id = request.session.get('user_id')
+        user_id = request.session.get('user_id')  # <- must exist
         if not user_id:
             messages.error(request, "User session expired.")
             return redirect('power_data:devices')
 
-        trigger_report_sns(user_id)
-        messages.success(request, "Report generation initiated!")
+        payload = {"user_id": user_id, "report_type": "csv"}
+        url = f"{settings.REPORT_API_URL}/generate-report"
+        try:
+            resp = requests.post(url, json=payload, timeout=60)
+            resp.raise_for_status()
+            data = resp.json()
+            report_url = data.get("report_url")
+            if report_url:
+                request.session['last_report_url'] = report_url
+                messages.success(request, "Report ready — click to download.")
+            else:
+                messages.error(request, "Report generation failed.")
+        except Exception as e:
+            messages.error(request, f"API call failed: {str(e)}")
+
         return redirect('power_data:devices')
